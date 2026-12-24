@@ -1,9 +1,9 @@
-# MiniBar — Design
+# Barctl — Design
 
-> L'idea, i vincoli e le scelte di progetto dietro MiniBar: una barretta musicale nativa
+> L'idea, i vincoli e le scelte di progetto dietro Barctl: una barretta musicale nativa
 > per Windows 11 che legge le API media di sistema, controlla la riproduzione e toglie di
 > mezzo la finestra del player. Questo documento spiega **perché** le cose sono fatte così; il
-> [README](../README.it.md) spiega come si compila e si usa.
+> [README](../README.md) spiega come si compila e si usa.
 
 | | |
 |---|---|
@@ -28,7 +28,7 @@ Due principi guidano tutto il resto:
   GPU fra un ridisegno e l'altro. Se una feature non può rispettare il budget della §3,
   non entra.
 - **Mai toccare gli altri processi.** Niente injection, niente hook globali: tutto ciò che
-  MiniBar sa degli altri programmi lo impara da API pubbliche out-of-process, le stesse
+  Barctl sa degli altri programmi lo impara da API pubbliche out-of-process, le stesse
   del flyout del volume di Windows. È quello che la rende sicura accanto a un anti-cheat.
 
 Tre modalità nella stessa applicazione, scelte dal menu contestuale:
@@ -42,7 +42,7 @@ Tre modalità nella stessa applicazione, scelte dal menu contestuale:
 - **Taskbar** — pillola compatta nello spazio vuoto della taskbar, che ne segue altezza,
   bordo, DPI e tema e sparisce insieme a lei.
 
-Obiettivo collaterale: mentre MiniBar è attiva la finestra del player viene minimizzata (o
+Obiettivo collaterale: mentre Barctl è attiva la finestra del player viene minimizzata (o
 nascosta, opzionale), così non sta fra i piedi — e una finestra che non viene più composta
 smette di ridisegnarsi. Misurato su Spotify (Windows 11 25H2, musica in riproduzione,
 finestre da 60 s alternate su tre giri): circa il 10 % di un core con la finestra a schermo,
@@ -63,10 +63,10 @@ minimizzarla non aggiunge nulla.
   tutti i giochi oggi, funziona.
 - **Nessuna dipendenza da account o API di un servizio:** niente OAuth, niente API key,
   niente abbonamento. La fonte dati sono le System Media Transport Controls (SMTC) di
-  Windows, quindi MiniBar funziona con qualunque player le implementi: Spotify, Tidal,
+  Windows, quindi Barctl funziona con qualunque player le implementi: Spotify, Tidal,
   YouTube Music nel browser, foobar2000, il lettore di Windows.
 - **Portable.** Un solo eseguibile con CRT statica, nessun installer, nessuna scrittura in
-  AppData o nel registro: l'unico file che MiniBar scrive è `minibar.ini`, accanto a sé.
+  AppData o nel registro: l'unico file che Barctl scrive è `Barctl.ini`, accanto a sé.
   La stessa filosofia vale per la toolchain, che vive in `tools\` e si ricostruisce da
   pacchetti ufficiali senza installare niente.
 
@@ -101,7 +101,7 @@ parità di condizioni.
 | Identità del player | `SourceAppUserModelId` della sessione SMTC | Da lì si risale al processo (nome eseguibile o AUMID per le app impacchettate), quindi alla sua sessione nel mixer e alla sua finestra. Nessun nome di applicazione cablato. |
 | Hover | Polling `GetCursorPos` a ~10 Hz | Un hook globale del mouse è sospetto per gli anti-cheat; il polling costa due syscall e non si vede nel Task Manager. |
 | Restare topmost | `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` out-of-context + controllo raro | Reagire al cambio di foreground è pulito; un controllo ogni pochi secondi copre i giochi che si ri-promuovono senza cambiare focus. Mai spingere alla cieca. |
-| Player fuori dai piedi | Minimizza di default, `SW_HIDE` come opzione | Libera lo schermo e taglia la CPU del player di 4-5 volte (Spotify misurato: ~10 % → ~2 % di un core); nascondere non risparmia più di minimizzare. Una finestra nascosta non è recuperabile da taskbar/Alt-Tab se MiniBar muore male: ripristino garantito allo shutdown e recupero all'avvio successivo tramite un marker su disco. |
+| Player fuori dai piedi | Minimizza di default, `SW_HIDE` come opzione | Libera lo schermo e taglia la CPU del player di 4-5 volte (Spotify misurato: ~10 % → ~2 % di un core); nascondere non risparmia più di minimizzare. Una finestra nascosta non è recuperabile da taskbar/Alt-Tab se Barctl muore male: ripristino garantito allo shutdown e recupero all'avvio successivo tramite un marker su disco. |
 | Volume | `ISimpleAudioVolume` sulla sessione audio del processo | È la levetta del mixer di Windows: si muove solo il player, non il sistema. Interfacce create al primo uso, mai all'avvio. |
 | Configurazione | INI accanto all'eseguibile | Portable, zero dipendenze, editabile a mano. Le sole preferenze "di uso" (modalità, posizione, player) si salvano anche dal menu. |
 | Build | CMake + Ninja + MSVC con CRT statica | Eseguibile singolo senza VC Redist. Toolchain portable in `tools\` per lo sviluppo locale; preset separato con Visual Studio per la CI. |
@@ -191,7 +191,7 @@ sistema".
 
 Scrivere *dentro* la taskbar, come facevano le deskband, richiede che Explorer carichi una
 DLL nel proprio processo: su Windows 11 il meccanismo non esiste più e sarebbe comunque
-injection. MiniBar posiziona la propria finestra topmost *sopra* i pixel liberi della
+injection. Barctl posiziona la propria finestra topmost *sopra* i pixel liberi della
 taskbar: legge `TaskbarAl` (allineamento delle icone) e il rettangolo di `TrayNotifyWnd`,
 entrambi in sola lettura e da fuori processo, e si registra come appbar con `ABM_NEW`
 **senza** `ABM_SETPOS`, così riceve `ABN_POSCHANGED`, `ABN_STATECHANGE` e
@@ -249,7 +249,7 @@ Copertine senza un colore vero non tingono nulla. Costo: 144 pixel, una volta pe
 ## 8 · Fuori scope
 
 - Visibilità sopra il fullscreen esclusivo (per design).
-- Client musicale alternativo: MiniBar non suona nulla.
+- Client musicale alternativo: Barctl non suona nulla.
 - Testi, code di riproduzione, like: le SMTC non li espongono e servirebbero account e API.
 - Finestra impostazioni grafica: INI documentato + menu contestuale.
 - Installer, auto-update, piattaforme diverse da Windows 11 x64.

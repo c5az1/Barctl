@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest something MiniBar should do
+description: Suggest something Barctl should do
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        MiniBar is small on purpose. Two things are refused on principle — anything that
+        Barctl is small on purpose. Two things are refused on principle — anything that
         needs a hook or injection into other processes, and anything that keeps working
         when nothing is happening (see CONTRIBUTING.md). Everything else is open to discussion.
   - type: textarea

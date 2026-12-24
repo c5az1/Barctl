@@ -1,4 +1,4 @@
-// config.h — lettura/scrittura di minibar.ini accanto all'eseguibile.
+// config.h — lettura/scrittura di Barctl.ini accanto all'eseguibile.
 #pragma once
 #include "common.h"
 

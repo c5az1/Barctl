@@ -11,6 +11,10 @@
 
 namespace {
 
+// Id del tool della pillola: il tooltip non usa TTF_IDISHWND, così il rect
+// viene aggiornato esplicitamente a ogni cambio di dimensione.
+constexpr UINT_PTR kTooltipToolId = 1;
+
 // Quanto resta visibile il livello del volume sulla striscia della progress bar.
 constexpr UINT kVolumeFlashMs = 1400;
 
@@ -55,6 +59,24 @@ int ClampToVirtualScreen(int value, int size, int origin, int extent) {
     return value;
 }
 
+// La barra è WS_POPUP senza bordo: client rect = area cliccabile della pillola,
+// in coordinate client di hwnd_ come richiesto da TOOLINFOW::rect.
+RECT ToolRect(HWND hwnd) {
+    RECT rc{};
+    GetClientRect(hwnd, &rc);
+    return rc;
+}
+
+TOOLINFOW MakeToolInfo(HWND owner, const RECT& rect, wchar_t* text) {
+    TOOLINFOW ti{sizeof(ti)};
+    ti.uFlags   = TTF_SUBCLASS;  // intercetta WM_MOUSEMOVE senza TTM_RELAYEVENT
+    ti.hwnd     = owner;
+    ti.uId      = kTooltipToolId;
+    ti.rect     = rect;
+    ti.lpszText = text;
+    return ti;
+}
+
 }  // namespace
 
 LRESULT CALLBACK App::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -75,7 +97,7 @@ bool App::Init(HINSTANCE inst) {
     inst_ = inst;
     cfg_.Load();
 
-    icon_ = static_cast<HICON>(LoadImageW(inst, MAKEINTRESOURCEW(IDI_MINIBAR), IMAGE_ICON, 0, 0,
+    icon_ = static_cast<HICON>(LoadImageW(inst, MAKEINTRESOURCEW(IDI_BARCTL), IMAGE_ICON, 0, 0,
                                           LR_DEFAULTSIZE | LR_SHARED));
     if (!icon_) icon_ = LoadIconW(nullptr, IDI_APPLICATION);
 
@@ -102,17 +124,37 @@ void App::Shutdown() {
     DestroyBar();
 }
 
-void App::UpdateTooltip() {
+void App::AssertTooltipTopmost() {
     if (!tooltip_) return;
-    std::wstring tip = L"Nothing playing";
-    if (hasTrack_) {
-        tip = artist_.empty() ? title_ : (title_ + L"\n" + artist_);
+    // Windows 11 può portare la taskbar sopra i popup: riasserire il topmost
+    // evita che il tooltip della pillola finisca nascosto sotto di essa.
+    SetWindowPos(tooltip_, HWND_TOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
+void App::UpdateTooltip() {
+    if (!tooltip_ || !hwnd_) return;
+
+    const RECT rc = ToolRect(hwnd_);
+    if (cfg_.mode != BarMode::Taskbar || !barVisible_ || !taskbarOnScreen_) {
+        // In overlay (e docked) il testo è già sulla barra: tooltip spento e vuoto.
+        TOOLINFOW ti = MakeToolInfo(hwnd_, rc, const_cast<wchar_t*>(L""));
+        SendMessageW(tooltip_, TTM_SETTOOLINFOW, 0, reinterpret_cast<LPARAM>(&ti));
+        SendMessageW(tooltip_, TTM_ACTIVATE, FALSE, 0);
+        return;
     }
-    TOOLINFOW ti{sizeof(ti)};
-    ti.hwnd     = hwnd_;
-    ti.uId      = reinterpret_cast<UINT_PTR>(hwnd_);
-    ti.lpszText = const_cast<wchar_t*>(tip.c_str());
+
+    std::wstring tip;
+    if (hasTrack_ && !title_.empty()) {
+        tip = artist_.empty() ? title_ : (title_ + L"\n" + artist_);
+    } else {
+        tip = L"Nothing playing";
+    }
+    TOOLINFOW ti = MakeToolInfo(hwnd_, rc, const_cast<wchar_t*>(tip.c_str()));
+    SendMessageW(tooltip_, TTM_SETTOOLINFOW, 0, reinterpret_cast<LPARAM>(&ti));
     SendMessageW(tooltip_, TTM_UPDATETIPTEXTW, 0, reinterpret_cast<LPARAM>(&ti));
+    SendMessageW(tooltip_, TTM_ACTIVATE, TRUE, 0);
+    AssertTooltipTopmost();
 }
 
 // ------------------------------------------------------------ ciclo di vita --
@@ -160,25 +202,23 @@ bool App::CreateBar() {
         hotkeyRegistered_ =
             RegisterHotKey(hwnd_, kHotkeyId, cfg_.hotkeyMods | MOD_NOREPEAT, cfg_.hotkeyVk) != 0;
 
-    
-	tooltip_ = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr,
-                               WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
-                               CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
-                               hwnd_, nullptr, inst_, nullptr);
-    if (tooltip_) {
-        SendMessageW(tooltip_, TTM_SETMAXTIPWIDTH, 0, 320);
-        TOOLINFOW ti{sizeof(ti)};
-        ti.uFlags   = TTF_IDISHWND | TTF_SUBCLASS;
-        ti.hwnd     = hwnd_;
-        ti.uId      = reinterpret_cast<UINT_PTR>(hwnd_);
-        ti.lpszText = const_cast<wchar_t*>(L"Nothing playing");
-        SendMessageW(tooltip_, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&ti));
-        UpdateTooltip();
+    // Nella pillola della taskbar il titolo non è sempre visibile: il tooltip
+    // mostra traccia e artista. In overlay/docked resta disattivato.
+    if (cfg_.mode == BarMode::Taskbar) {
+        tooltip_ = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr,
+                                   WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
+                                   CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+                                   hwnd_, nullptr, inst_, nullptr);
+        if (tooltip_) {
+            AssertTooltipTopmost();
+            SendMessageW(tooltip_, TTM_SETMAXTIPWIDTH, 0, 320);
+            TOOLINFOW ti = MakeToolInfo(hwnd_, ToolRect(hwnd_), const_cast<wchar_t*>(L""));
+            SendMessageW(tooltip_, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&ti));
+            UpdateTooltip();
+        }
     }
 
     if (barVisible_) win::ShowNoActivate(hwnd_);
-	
-	if (barVisible_) win::ShowNoActivate(hwnd_);
 
     SyncTimers();
     Redraw();
@@ -331,6 +371,7 @@ void App::TrackTaskbar() {
     if (visible != taskbarOnScreen_) {
         taskbarOnScreen_ = visible;
         if (barVisible_) ShowWindow(hwnd_, visible ? SW_SHOWNOACTIVATE : SW_HIDE);
+        UpdateTooltip();
     }
     if (visible && !EqualRect(&tb.rect, &lastTaskbarRect_)) PositionTaskbar();
 }
@@ -566,6 +607,7 @@ void App::ToggleBarVisible() {
         SyncTimers();
         SyncMarquee();
     }
+    UpdateTooltip();
 }
 
 std::wstring App::PlayerKey() const {
@@ -760,7 +802,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
                 thumbTitle_.clear();
                 SwapThumbnail({});
                 SyncMarquee();
-				UpdateTooltip();
+                UpdateTooltip();
                 Redraw();
                 return 0;
             }
@@ -789,7 +831,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
                 SwapThumbnail({});
             }
             if (titleChanged) SyncMarquee();  // titolo nuovo: la corsa riparte da capo
-			UpdateTooltip();
+            UpdateTooltip();
             Redraw();
             return 0;
         }
@@ -839,6 +881,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
                 case IDT_TOPMOST:
                     // Mai spingere alla cieca: si ri-asserisce solo se serve.
                     if (ForegroundWatch::IsCovered(hwnd_)) ForegroundWatch::AssertTopmost(hwnd_);
+                    AssertTooltipTopmost();
                     break;
                 case IDT_PLAYER:
                     KillTimer(hwnd_, IDT_PLAYER);
@@ -863,6 +906,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
 
         case WM_APP_FOREGROUND:
             if (cfg_.mode != BarMode::Docked && barVisible_) ForegroundWatch::AssertTopmost(hwnd_);
+            AssertTooltipTopmost();
             return 0;
 
         case WM_APP_APPBAR:
@@ -991,6 +1035,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
                 SyncMarquee();  // meno spazio per il testo può voler dire scorrerlo
                 Redraw();
             }
+            UpdateTooltip();  // la pillola è cambiata dimensione: aggiorna il rect del tool
             return 0;
 
         case WM_DPICHANGED: {
@@ -1010,6 +1055,7 @@ LRESULT App::Handle(UINT msg, WPARAM wParam, LPARAM lParam) {
             GetClientRect(hwnd_, &rc);
             renderer_.Resize(rc.right - rc.left, rc.bottom - rc.top, dpi_);
             SyncMarquee();
+            UpdateTooltip();
             Redraw();
             return 0;
         }

@@ -27,7 +27,7 @@ public:
     void Apply(const std::wstring& appKey, bool hideInstead);
     void Restore();
 
-    // Se al precedente avvio una finestra era stata nascosta e MiniBar è morta
+    // Se al precedente avvio una finestra era stata nascosta e Barctl è morta
     // male, il marker su disco dice quale: qui si recupera l'orfana.
     void RecoverOrphan();
 

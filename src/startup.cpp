@@ -14,7 +14,7 @@ std::wstring ShortcutPath() {
     std::wstring path(folder);
     CoTaskMemFree(folder);
     if (path.empty()) return {};
-    return path + L"\\MiniBar.lnk";
+    return path + L"\\Barctl.lnk";
 }
 
 }  // namespace
@@ -39,7 +39,7 @@ bool Enable() {
         return false;
 
     link->SetPath(exe);
-    link->SetDescription(L"MiniBar");
+    link->SetDescription(L"Barctl");
 
     // La cartella di lavoro è quella dell'eseguibile: l'INI vive lì accanto, e
     // senza questo un avvio dalla shell lo cercherebbe altrove.

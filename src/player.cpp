@@ -355,7 +355,7 @@ bool PlayerManager::IsRunning(const std::wstring& appKey) {
     return FindMainWindow(appKey, true) != nullptr;
 }
 
-std::wstring PlayerManager::MarkerPath() { return ExeDir() + L"minibar-hidden.flag"; }
+std::wstring PlayerManager::MarkerPath() { return ExeDir() + L"barctl-hidden.flag"; }
 
 void PlayerManager::Apply(const std::wstring& appKey, bool hideInstead) {
     HWND w = FindMainWindow(appKey, false);
@@ -391,13 +391,17 @@ void PlayerManager::Restore() {
 }
 
 void PlayerManager::RecoverOrphan() {
-    // Il marker delle versioni "solo Spotify" non conteneva il nome del player.
-    const std::wstring legacy = ExeDir() + L"minibar-spotify-hidden.flag";
+    // I marker delle versioni precedenti usavano nomi diversi: quello "solo Spotify"
+    // non conteneva il nome del player, quello di MiniBar aveva un altro prefisso.
+    const std::wstring legacySpotify = ExeDir() + L"minibar-spotify-hidden.flag";
+    const std::wstring legacyMiniBar = ExeDir() + L"minibar-hidden.flag";
 
     struct Candidate {
         std::wstring path;
         std::wstring fallbackKey;
-    } const candidates[] = {{MarkerPath(), {}}, {legacy, L"Spotify"}};
+    } const candidates[] = {{MarkerPath(), {}},
+                            {legacyMiniBar, {}},
+                            {legacySpotify, L"Spotify"}};
 
     for (const auto& c : candidates) {
         if (!PathFileExistsW(c.path.c_str())) continue;

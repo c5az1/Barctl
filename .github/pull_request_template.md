@@ -11,7 +11,7 @@
 - [ ] Nothing runs when nothing is happening (no new timer that stays on at rest)
 - [ ] If it can affect the budget: private working set and CPU at rest measured before and after, numbers below
 - [ ] If it changes something visible: screenshot attached
-- [ ] If it adds a setting: documented in `README.md` and `README.it.md`, default written in `Config::WriteDefaultsIfMissing`
+- [ ] If it adds a setting: documented in `README.md`, default written in `Config::WriteDefaultsIfMissing`
 
 ## Measurements (if relevant)
 

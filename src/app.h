@@ -60,6 +60,12 @@ private:
     // perché con idle_opacity bassa una barretta appena comparsa è
     // praticamente invisibile e non si trova.
     void Reveal();
+
+    // Tooltip della pillola in modalità taskbar: aggiorna testo e rect, lo
+    // attiva solo quando serve e ne riasserisce il z-order topmost.
+    void UpdateTooltip();
+    void AssertTooltipTopmost();
+
     void ShowMenu(POINT screenPt);
     void OnCommand(UINT id);
     void ToggleBarVisible();
@@ -80,7 +86,7 @@ private:
 
     HINSTANCE inst_ = nullptr;
     HWND      hwnd_ = nullptr;
-	HWND      tooltip_ = nullptr;
+    HWND      tooltip_ = nullptr;
     HICON     icon_ = nullptr;
     UINT      dpi_  = 96;
 

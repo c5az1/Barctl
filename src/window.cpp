@@ -6,7 +6,7 @@
 
 namespace {
 
-constexpr wchar_t kClassName[] = L"MiniBarWindow";
+constexpr wchar_t kClassName[] = L"BarctlWindow";
 
 int ReadDword(const wchar_t* subKey, const wchar_t* name, int fallback) {
     DWORD value = 0, size = sizeof(value);
@@ -36,7 +36,7 @@ bool RegisterBarClass(HINSTANCE inst, WNDPROC proc, HICON icon) {
 HWND CreateBarWindow(HINSTANCE inst, void* userData, int widthPx, int heightPx) {
     const DWORD exStyle = WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED |
                           WS_EX_TRANSPARENT;
-    return CreateWindowExW(exStyle, kClassName, L"MiniBar", WS_POPUP, 0, 0, widthPx, heightPx,
+    return CreateWindowExW(exStyle, kClassName, L"Barctl", WS_POPUP, 0, 0, widthPx, heightPx,
                            nullptr, nullptr, inst, userData);
 }
 
@@ -109,7 +109,7 @@ bool AddTrayIcon(HWND hwnd, HICON icon) {
     nid.uFlags           = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
     nid.uCallbackMessage = WM_APP_TRAY;
     nid.hIcon            = icon;
-    wcscpy_s(nid.szTip, L"MiniBar");
+    wcscpy_s(nid.szTip, L"Barctl");
     if (!Shell_NotifyIconW(NIM_ADD, &nid)) return false;
     nid.uVersion = NOTIFYICON_VERSION_4;
     Shell_NotifyIconW(NIM_SETVERSION, &nid);
@@ -227,7 +227,7 @@ UINT ShowContextMenu(HWND hwnd, POINT screenPt, const MenuState& state) {
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (state.autostart ? MF_CHECKED : MF_UNCHECKED), IDM_AUTOSTART,
                 L"Start with Windows");
-    AppendMenuW(menu, MF_STRING, IDM_OPEN_INI, L"Open minibar.ini");
+    AppendMenuW(menu, MF_STRING, IDM_OPEN_INI, L"Open Barctl.ini");
     AppendMenuW(menu, MF_STRING, IDM_EXIT, L"Exit");
 
     // La finestra è WS_EX_NOACTIVATE: senza questo il menu non si chiude

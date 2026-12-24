@@ -1,18 +1,18 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
-PackageIdentifier: AceisX.MiniBar
+PackageIdentifier: c5az1.Barctl
 PackageVersion: 1.1.0
 PackageLocale: en-US
-Publisher: AceisX
-PublisherUrl: https://github.com/AceisX
-PublisherSupportUrl: https://github.com/AceisX/minibar-now-playing-overlay/issues
-PackageName: MiniBar
-PackageUrl: https://github.com/AceisX/minibar-now-playing-overlay
+Publisher: c5az1
+PublisherUrl: https://github.com/c5az1
+PublisherSupportUrl: https://github.com/c5az1/Barctl/issues
+PackageName: Barctl
+PackageUrl: https://github.com/c5az1/Barctl
 License: MIT
-LicenseUrl: https://github.com/AceisX/minibar-now-playing-overlay/blob/main/LICENSE
-Copyright: Copyright (c) 2026 MiniBar contributors
+LicenseUrl: https://github.com/c5az1/Barctl/blob/main/LICENSE
+Copyright: Copyright (c) 2026 MiniBar contributors (original project); Barctl fork by c5az1
 ShortDescription: The lightest music overlay for Windows 11.
 Description: |-
-  MiniBar is a small always-on-top bar that shows what is playing and controls it:
+  Barctl is a small always-on-top bar that shows what is playing and controls it:
   cover, title, artist, progress, and play/pause/previous/next on hover. It reads the
   media session Windows already knows about, so it works with any player that registers
   one - Spotify, Tidal, YouTube Music in a browser, foobar2000 - with no account, API key
@@ -26,7 +26,7 @@ Description: |-
   click-through until you hover it, a docked strip that reserves screen space, and a pill
   that sits in the taskbar's empty space. The mouse wheel changes the player's own volume
   in the Windows mixer, not the system volume.
-Moniker: minibar
+Moniker: barctl
 Tags:
   - audio
   - media-controls
@@ -36,6 +36,6 @@ Tags:
   - smtc
   - spotify
   - taskbar
-ReleaseNotesUrl: https://github.com/AceisX/minibar-now-playing-overlay/releases/tag/v1.1.0
+ReleaseNotesUrl: https://github.com/c5az1/Barctl/releases/tag/v1.1.0
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0

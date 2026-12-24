@@ -1,4 +1,4 @@
-// resource.h - id delle risorse, condiviso fra C++ e minibar.rc
+// resource.h - id delle risorse, condiviso fra C++ e barctl.rc
 #pragma once
 
-#define IDI_MINIBAR 101
+#define IDI_BARCTL 101

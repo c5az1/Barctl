@@ -10,7 +10,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: MiniBar version
+      label: Barctl version
       description: From the release you downloaded, or the commit if you built it.
       placeholder: "1.0.0"
     validations:
@@ -51,8 +51,8 @@ body:
   - type: textarea
     id: ini
     attributes:
-      label: minibar.ini
-      description: Paste the file (it sits next to minibar.exe). Remove `x=` / `y=` if you prefer.
+      label: Barctl.ini
+      description: Paste the file (it sits next to Barctl.exe). Remove `x=` / `y=` if you prefer.
       render: ini
   - type: textarea
     id: display

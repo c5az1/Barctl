@@ -1,8 +1,8 @@
-# make-icon.ps1 - genera assets\minibar.ico (PNG multi-risoluzione).
+# make-icon.ps1 - genera assets\barctl.ico (PNG multi-risoluzione).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-$out = Join-Path (Split-Path $PSScriptRoot) 'assets\minibar.ico'
+$out = Join-Path (Split-Path $PSScriptRoot) 'assets\barctl.ico'
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
 
 $sizes = @(16, 24, 32, 48, 64, 128, 256)

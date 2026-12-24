@@ -45,7 +45,7 @@ $env:PATH = @(
 $env:GH_CONFIG_DIR = Join-Path $Tools 'gh\config'
 
 $env:VSLANG = '1033'  # diagnostica del compilatore in inglese
-$env:MINIBAR_VC_VERSION  = $VcVer
-$env:MINIBAR_SDK_VERSION = $SdkVer
+$env:BARCTL_VC_VERSION  = $VcVer
+$env:BARCTL_SDK_VERSION = $SdkVer
 
 Write-Host "toolchain portable attiva - MSVC $VcVer, Windows SDK $SdkVer"

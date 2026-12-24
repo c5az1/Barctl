@@ -47,7 +47,7 @@ discussions — and when an individual is representing the project in public spa
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the
 maintainers by opening an issue or, when the matter should not be public, through the
-maintainer's GitHub profile ([@AceisX](https://github.com/AceisX)). All complaints will be
+maintainer's GitHub profile ([@c5az1](https://github.com/c5az1)). All complaints will be
 reviewed and investigated promptly and fairly, and the privacy of the reporter will be
 respected.
 

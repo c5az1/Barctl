@@ -111,7 +111,16 @@ int Clamp(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 }  // namespace
 
 void Config::EnsurePath() {
-    if (path_.empty()) path_ = ExeDir() + L"minibar.ini";
+    if (!path_.empty()) return;
+
+    const std::wstring dir = ExeDir();
+    path_ = dir + L"Barctl.ini";
+    // Compatibilita' con le installazioni precedenti (MiniBar): se Barctl.ini
+    // non esiste ancora, si continua a leggere e scrivere il vecchio INI.
+    if (!PathFileExistsW(path_.c_str())) {
+        const std::wstring legacy = dir + L"minibar.ini";
+        if (PathFileExistsW(legacy.c_str())) path_ = legacy;
+    }
 }
 
 void Config::Load() {

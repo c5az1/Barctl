@@ -1,4 +1,4 @@
-# build.ps1 - configura e compila MiniBar con la toolchain portable in tools\.
+# build.ps1 - configura e compila Barctl con la toolchain portable in tools\.
 param(
     [ValidateSet('release', 'debug')][string]$Config = 'release',
     [switch]$Clean
@@ -20,7 +20,7 @@ try {
     cmake --build --preset $Config
     if ($LASTEXITCODE -ne 0) { throw "build fallita" }
 
-    $exe = Join-Path $root 'dist\minibar.exe'
+    $exe = Join-Path $root 'dist\Barctl.exe'
     if (Test-Path $exe) {
         $kb = [math]::Round((Get-Item $exe).Length / 1KB, 1)
         Write-Host ""

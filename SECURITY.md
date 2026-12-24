@@ -1,10 +1,10 @@
 # Security policy
 
-## What MiniBar does and does not do
+## What Barctl does and does not do
 
-MiniBar is a single, unprivileged executable. It never injects code into other processes,
+Barctl is a single, unprivileged executable. It never injects code into other processes,
 never installs hooks, never runs a service, never opens a network connection and never
-writes outside its own folder (`minibar.ini` next to the executable). It reads other
+writes outside its own folder (`Barctl.ini` next to the executable). It reads other
 applications only through public Windows APIs — the media session manager, Core Audio, and
 window enumeration — the same ones the Windows volume flyout uses.
 
@@ -21,7 +21,7 @@ Please do **not** open a public issue for a security problem.
 
 Use GitHub's private vulnerability reporting on this repository (*Security* tab →
 *Report a vulnerability*). If that is not available to you, contact the maintainer through
-their GitHub profile ([@AceisX](https://github.com/AceisX)) and ask for a private channel
+their GitHub profile ([@c5az1](https://github.com/c5az1)) and ask for a private channel
 before sending details.
 
 Include what you can: the release version, Windows build, the player involved, and steps to

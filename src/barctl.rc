@@ -1,10 +1,10 @@
 #include <windows.h>
 #include "resource.h"
 
-IDI_MINIBAR ICON "..\\assets\\minibar.ico"
+IDI_BARCTL ICON "..\\assets\\barctl.ico"
 
 // RT_MANIFEST = 24
-1 24 "minibar.manifest"
+1 24 "barctl.manifest"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 1,1,0,0
@@ -19,11 +19,11 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "MiniBar - mini player overlay"
+            VALUE "FileDescription", "Barctl - mini player overlay"
             VALUE "FileVersion", "1.1.0.0"
-            VALUE "InternalName", "minibar"
-            VALUE "OriginalFilename", "minibar.exe"
-            VALUE "ProductName", "MiniBar"
+            VALUE "InternalName", "Barctl"
+            VALUE "OriginalFilename", "Barctl.exe"
+            VALUE "ProductName", "Barctl"
             VALUE "ProductVersion", "1.1.0.0"
         END
     END
